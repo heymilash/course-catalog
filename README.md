@@ -1,6 +1,60 @@
 # Course Catalog
 
-Учебный каталог курсов для Advanced Web Technologies. Текущая версия — Lab 8: две страницы «Мои курсы» через REST и GraphQL; изменения Lab 5 сохранены.
+Учебный каталог курсов для Advanced Web Technologies. Текущая версия — Lab 9:
+вход и аккаунт поверх REST/GraphQL из Lab 8; изменения прежних работ сохранены.
+
+## Lab 9 — вход и аккаунт
+
+Backend: [course-catalog-api](https://github.com/heymilash/course-catalog-api).
+Полные критерии, матрица доступа, 16 открытых мест и восемь экспериментов —
+в [README backend](https://github.com/heymilash/course-catalog-api#readme).
+Frontend до Lab 9 сохранён тегом `before-lab9`.
+
+Запуск из этой папки: `npm ci`, создать `.env.local`, затем `npm run dev`.
+
+```dotenv
+API_URL=http://127.0.0.1:8009
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8009
+```
+
+Это адрес подготовленного локального Lab 9. При обычном запуске backend на
+8000 поменяй оба значения. API_URL читается только на сервере; NEXT_PUBLIC_API_URL
+нужен существующему браузерному фильтру. Секрет JWT frontend не получает.
+
+Открой http://localhost:3000/login. Учебный вход:
+`aigerim@example.com` / `aigerim-demo-pass`, роль student;
+администратор: `admin@example.com` / `admin-demo-password`.
+Пароли демонстрационные и публичные. После входа — /account с e-mail и ролью,
+Log out удаляет cookie и возвращает на /login.
+
+Семь новых файлов:
+
+| Файл | Назначение |
+|---|---|
+| lib/session.ts | Серверное чтение, запись и удаление session; HttpOnly, Secure, Lax, Path=/, 900 секунд |
+| lib/dal.ts | server-only verifySession: отправляет cookie-токен в API /me, cache: no-store; 401 перенаправляет на вход |
+| proxy.ts | Быстрый редирект /account при отсутствии cookie; проверку подписи не заменяет |
+| app/login/actions.ts | Server Action отправляет форму username/password, сохраняет токен и перенаправляет |
+| app/login/page.tsx | Форма useActionState, общий текст ошибки, сохранение e-mail, очистка пароля, pending |
+| app/account/page.tsx | Вызывает verifySession рядом с защищёнными данными, показывает e-mail и роль |
+| app/account/actions.ts | Серверный logout: удаляет cookie и перенаправляет |
+
+JWT не передаётся в клиентские props/HTML и не хранится в localStorage.
+Поддельная cookie проходит proxy, но отклоняется DAL через /me.
+Выход удаляет cookie браузера; скопированный JWT действует до истечения 15 минут.
+Защита API продолжает действовать независимо от frontend.
+
+Проверено: `npm run lint`, `npm run build`, динамические /login и /account,
+Proxy в сборке. Реальные HTTP-отправки Server Actions подтвердили ошибочный и
+успешный вход, флаги cookie, данные аккаунта, отказ для выдуманной cookie и logout.
+[Запись проверки](https://github.com/heymilash/course-catalog-api/blob/main/experiments/lab9/05-frontend-server-actions.json).
+Визуальная проверка браузера не выполнена: подключение браузера было недоступно.
+Перед защитой: DevTools → Application → Cookies, проверить session и её флаги;
+Console → `document.cookie` не должен содержать session (cookie языка допустима).
+
+`.env.local` игнорируется Git. Восемь намеренных открытых мест в каждом API
+в этой работе сохраняются по условию. Старые страницы «Мои курсы» продолжают
+работать; ниже сохранены материалы предыдущих работ.
 
 ## Lab 8 — REST и GraphQL
 
@@ -21,8 +75,8 @@ API_URL=http://localhost:8000
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-На этом компьютере Lab 8 работает на **http://127.0.0.1:8008** — этот адрес уже
-указан в локальном `.env.local`. Backend нужно запустить перед открытием страниц.
+Сохранённый backend Lab 8 использует **http://127.0.0.1:8008**. Для текущей
+Lab 9 в `.env.local` указан **8009**. Backend нужно запустить перед открытием страниц.
 Открой http://localhost:3000/my-courses и http://localhost:3000/my-courses-rest.
 Обе показывают Данияра и три одинаковых курса с кредитами и уровнями.
 
