@@ -22,7 +22,7 @@ NEXT_PUBLIC_API_URL=http://127.0.0.1:8009
 нужен существующему браузерному фильтру. Секрет JWT frontend не получает.
 
 Открой http://localhost:3000/login. Учебный вход:
-`aigerim@example.com` / `aigerim-demo-pass`, роль student;
+`milana@example.com` / `milana`, роль student;
 администратор: `admin@example.com` / `admin-demo-password`.
 Пароли демонстрационные и публичные. После входа — /account с e-mail и ролью,
 Log out удаляет cookie и возвращает на /login.
