@@ -1,7 +1,7 @@
 ##describe tables through SQLAlchemy
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Float, ForeignKey, Identity, UniqueConstraint, func, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Float, ForeignKey, Identity, LargeBinary, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -91,6 +91,13 @@ class Lesson(Base):
     video_key: Mapped[str | None]
     video_type: Mapped[str | None]
     video_size: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class VideoChunk(Base):
+    __tablename__ = "video_chunks"
+    lesson_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("lessons.id", ondelete="CASCADE"), primary_key=True)
+    position: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class LessonProgress(Base):

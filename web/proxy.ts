@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const development = process.env.NODE_ENV !== "production";
   const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const websocket = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8000/ws";
+  const websocket = process.env.NEXT_PUBLIC_WS_URL || `${api.replace(/^http/, "ws")}/ws`;
   const policy = [
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",

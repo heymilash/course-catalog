@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { getRealtimeTicket } from "@/app/courses/actions";
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8000/ws";
 const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL;
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL || (PUBLIC_API ? `${PUBLIC_API.replace(/^http/, "ws")}/ws` : "ws://localhost:8000/ws");
 
 export function LiveCounters({ courseId, initialLikes, initialEnrolled, signedIn }: { courseId: string; initialLikes: number; initialEnrolled: number; signedIn: boolean }) {
   const [likes, setLikes] = useState(initialLikes);

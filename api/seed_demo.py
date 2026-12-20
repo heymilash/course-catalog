@@ -10,6 +10,7 @@ from config import settings
 from db import SessionLocal
 from models import Course, Enrollment, Lesson, LessonProgress, Student, User
 from security import password_hash
+from video_backup import replace_backup
 
 COURSES = [
     ("modern-frontend", "Modern Frontend", "React and Next.js interfaces", "intermediate"),
@@ -28,10 +29,10 @@ COURSES = [
 
 
 def main():
-    if settings.env != "development":
+    if settings.env != "development" and os.environ.get("SEED_SAMPLE_CONTENT", "false").strip().lower() != "true":
         return
     password = os.environ.get("DEMO_STUDENT_PASSWORD", "")
-    seed_demo_users = os.environ.get("SEED_DEMO_USERS", "false").strip().lower() == "true"
+    seed_demo_users = settings.env == "development" and os.environ.get("SEED_DEMO_USERS", "false").strip().lower() == "true"
     if password and not 15 <= len(password) <= 128:
         raise SystemExit("DEMO_STUDENT_PASSWORD must contain 15 to 128 characters")
     sample = Path(__file__).parent / "seed" / "sample.mp4"
@@ -68,7 +69,9 @@ def main():
                     key = f"{uuid4()}.mp4"
                     shutil.copyfile(sample, directory / key)
                     lesson.video_key, lesson.video_type, lesson.video_size = key, "mp4", sample.stat().st_size
-                elif sample.is_file() and lesson.video_key and not (directory / Path(lesson.video_key).name).exists():
+                    if settings.video_persist_postgres:
+                        replace_backup(db, lesson.id, directory / key)
+                elif sample.is_file() and lesson.video_key and not settings.video_persist_postgres and not (directory / Path(lesson.video_key).name).exists():
                     shutil.copyfile(sample, directory / Path(lesson.video_key).name)
         db.commit()
         student = db.scalar(select(Student).where(Student.email == "student1@example.test"))
