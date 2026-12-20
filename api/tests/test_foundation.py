@@ -35,6 +35,13 @@ class FoundationTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 401)
                 self.assertEqual(response.headers["content-type"], "application/problem+json")
 
+    def test_hosted_postgres_urls_use_installed_driver(self):
+        from config import Settings
+
+        for url in ("postgres://user:password@host/db", "postgresql://user:password@host/db", "postgresql+psycopg://user:password@host/db"):
+            settings = Settings(_env_file=None, database_url=url, secret_key="x" * 32)
+            self.assertEqual(settings.database_url, "postgresql+psycopg://user:password@host/db")
+
     def test_invalid_catalog_parameters(self):
         for query in ("level=x", "sort=x", "page_size=101"):
             with self.subTest(query=query):

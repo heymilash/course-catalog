@@ -36,7 +36,7 @@ class AdminUsersIntegration(unittest.TestCase):
                     self.assertEqual(res.status_code, 200)
                     return {"Authorization": "Bearer " + res.json()["access_token"]}
                 admin = login(admin_email)
-                registered = client.post("/auth/register", json={"name": "Test Student", "email": email, "password": password})
+                registered = client.post("/auth/register", json={"name": f"Test Student {marker}", "email": email, "password": password})
                 self.assertEqual(registered.status_code, 201)
                 user_id = registered.json()["id"]
                 student_id = registered.json()["studentId"]
@@ -44,7 +44,7 @@ class AdminUsersIntegration(unittest.TestCase):
                 matched = client.get("/admin/users", headers=admin, params={"q": email})
                 self.assertEqual(matched.status_code, 200)
                 self.assertEqual([item["id"] for item in matched.json()["users"]], [user_id])
-                by_name = client.get("/admin/users", headers=admin, params={"q": "test student"})
+                by_name = client.get("/admin/users", headers=admin, params={"q": f"test student {marker}"})
                 self.assertIn(user_id, [item["id"] for item in by_name.json()["users"]])
                 literal = client.get("/admin/users", headers=admin, params={"q": "%_"}).json()
                 self.assertNotIn(user_id, [item["id"] for item in literal["users"]])

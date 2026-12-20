@@ -44,6 +44,7 @@ services:
       GRAPHQL_INTROSPECTION: ${GRAPHQL_INTROSPECTION:-true}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.test}
       SEED_DEMO_USERS: ${SEED_DEMO_USERS:-false}
+      SEED_SAMPLE_CONTENT: ${SEED_SAMPLE_CONTENT:-false}
       AI_MODE: ${AI_MODE:-mock}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
@@ -51,6 +52,7 @@ services:
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-128}
       SEARCH_MIN_SCORE: ${SEARCH_MIN_SCORE:-0.2}
       VIDEO_DIR: ${VIDEO_DIR:-/data/videos}
+      VIDEO_PERSIST_POSTGRES: ${VIDEO_PERSIST_POSTGRES:-false}
     volumes:
       - videos:${VIDEO_DIR:-/data/videos}
       - local-secrets:/run/catalog-secrets:ro

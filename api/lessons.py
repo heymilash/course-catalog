@@ -12,10 +12,11 @@ from sqlalchemy.dialects.postgresql import insert
 
 from auth import AdminUser, CurrentUser, SessionDep, get_optional_user
 from config import settings
-from models import Course, Enrollment, Lesson, LessonProgress
+from models import Course, Enrollment, Lesson, LessonProgress, VideoChunk
 from schemas import CamelModel
 from services import ServiceError
 from problem import problem
+from video_backup import replace_backup
 
 router = APIRouter(tags=["lessons"])
 logger = logging.getLogger(__name__)
@@ -152,6 +153,10 @@ async def upload_video(lesson_id: int, request: Request, db: SessionDep, user: A
         temporary.rename(final)
         old_key = lesson.video_key
         lesson.video_key, lesson.video_type, lesson.video_size = final.name, kind, size
+        if settings.video_persist_postgres:
+            replace_backup(db, lesson.id, final)
+        else:
+            db.execute(delete(VideoChunk).where(VideoChunk.lesson_id == lesson.id))
         db.commit()
     except BaseException:
         db.rollback()

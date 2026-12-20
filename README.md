@@ -47,3 +47,5 @@ A signed-in administrator can open **Account → Manage accounts** to view pagin
 The moon/sun button in the header switches between light and dark appearance; the choice is saved in a first-party cookie for one year.
 
 Administrators can search accounts by name or email; the count and pagination reflect the search results. Successful runs of `check_all.py` remove their temporary users.
+
+For hosting prerequisites and unresolved video persistence, see [deployment preparation](docs/DEPLOYMENT.md).
