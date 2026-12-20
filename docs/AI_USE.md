@@ -1,0 +1,5 @@
+# AI use log
+
+2026-12-20: Codex assisted with reading the supplied specification, inspecting the local repositories, producing the requirements audit and drafting this documentation. The audit identifies evidence and uncertainty; the team must review each statement and understand any material it submits. This entry does not claim that AI wrote or verified application features. Add future uses with date, tool, scope, human review, and relevant PRs. Do not include prompts containing secrets or personal data.
+
+2026-12-20, implementation phase: Codex also drafted application code, migrations, container configuration, automated tests and documentation in a local branch. It ran local lint/build, dependency audits and test scenarios. These changes still need human review, a reviewed pull request and verification by the team; do not attribute them to a teammate as completed personal work without a factual basis. OpenAI's official SDK documentation informed the planned live AI integration; no paid API request was made in this session.
