@@ -1,0 +1,72 @@
+# Free demonstration deployment. Render may require account verification.
+# Render Postgres free instances expire after 30 days; keep external backups.
+databases:
+  - name: course-catalog-db
+    plan: free
+    ipAllowList: []
+
+services:
+  - type: web
+    name: course-catalog-api
+    runtime: docker
+    plan: free
+    branch: feat/render-deploy
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: course-catalog-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@example.test
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: GRAPHQL_INTROSPECTION
+        value: 'false'
+      - key: SEED_DEMO_USERS
+        value: 'false'
+      - key: SEED_SAMPLE_CONTENT
+        value: 'false'
+      - key: VIDEO_PERSIST_POSTGRES
+        value: 'true'
+      - key: MAX_VIDEO_MB
+        value: '50'
+      - key: AI_MODE
+        value: mock
+      - key: FRONTEND_ORIGIN
+        fromService:
+          type: web
+          name: course-catalog-web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: course-catalog-web
+    runtime: docker
+    plan: free
+    branch: feat/render-deploy
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: API_URL
+        fromService:
+          type: web
+          name: course-catalog-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: course-catalog-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: FRONTEND_ORIGIN
+        fromService:
+          type: web
+          name: course-catalog-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: MAX_VIDEO_MB
+        value: '50'
