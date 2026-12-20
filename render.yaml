@@ -32,7 +32,7 @@ services:
       - key: SEED_DEMO_USERS
         value: 'false'
       - key: SEED_SAMPLE_CONTENT
-        value: 'true'
+        value: 'false'
       - key: VIDEO_PERSIST_POSTGRES
         value: 'true'
       - key: MAX_VIDEO_MB
