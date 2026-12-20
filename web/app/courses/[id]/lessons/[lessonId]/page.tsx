@@ -34,10 +34,15 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const lessons: Summary[] = await listResponse.json();
   const progress: Progress = await progressResponse.json();
   const index = lessons.findIndex(item => item.id === lesson.id);
+  const sourceIndex = lesson.description.indexOf("Source:");
+  const hasCredits = sourceIndex >= 0 && lesson.description.includes("CC BY", sourceIndex);
+  const description = hasCredits ? lesson.description.slice(0, sourceIndex).trim() : lesson.description;
+  const credits = hasCredits ? lesson.description.slice(sourceIndex) : null;
   return <main id="main-content" className="shell workspace-page lesson-workspace">
     <Link className="back-link" href={`/courses/${encodeURIComponent(id)}`}>← Back to course</Link>
-    <div className="lesson-heading"><span className="section-kicker">YOUR LEARNING JOURNEY · LESSON {index + 1}</span><h1>{lesson.title}</h1><p>{lesson.description}</p></div>
+    <div className="lesson-heading"><span className="section-kicker">YOUR LEARNING JOURNEY · LESSON {index + 1}</span><h1>{lesson.title}</h1><p>{description}</p></div>
     <section className="lesson-player-card" aria-label="Lesson video"><LessonPlayer lessonId={lesson.id} courseId={id} completed={progress.completedLessonIds.includes(lesson.id)} canComplete={user.role === "student" && progress.totalLessons > 0} /></section>
+    {credits && <details className="mt-4"><summary>Video source and license</summary><p className="mt-2 break-words">{credits}</p></details>}
     <nav className="mt-6 flex gap-6" aria-label="Lesson navigation">
       {index > 0 && <Link href={`/courses/${encodeURIComponent(id)}/lessons/${lessons[index - 1].id}`}>← {lessons[index - 1].title}</Link>}
       {index >= 0 && index < lessons.length - 1 && <Link href={`/courses/${encodeURIComponent(id)}/lessons/${lessons[index + 1].id}`}>{lessons[index + 1].title} →</Link>}
